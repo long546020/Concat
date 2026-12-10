@@ -48,7 +48,12 @@ pub struct Language {
     pub name: String,
 }
 
-/// The code the interface starts in, and the language of the keys.
+/// The language the interface opens in when nothing was remembered.
+/// English remains the language of the keys and the fallback for any
+/// locale that has not translated a key.
+pub const DEFAULT: &str = "zh-Hans";
+
+/// The language of the keys, and the fallback for every locale.
 pub const ENGLISH: &str = "en";
 
 /// The locales the app ships, as `(code, file)`. `en.json` is the
@@ -237,7 +242,7 @@ pub fn current() -> String {
         .read()
         .ok()
         .and_then(|slot| slot.as_ref().map(|catalog| catalog.code.clone()))
-        .unwrap_or_else(|| ENGLISH.to_owned())
+        .unwrap_or_else(|| DEFAULT.to_owned())
 }
 
 /// `key` in the interface's language: its translation, else its English,
@@ -372,6 +377,8 @@ mod tests {
 
     #[test]
     fn both_chinese_standards_ship_under_their_own_names() {
+        assert_eq!(DEFAULT, "zh-Hans");
+        assert!(BUILT_IN.iter().any(|(code, _)| *code == DEFAULT));
         let names: HashMap<&str, String> = BUILT_IN
             .iter()
             .map(|(code, text)| (*code, parse(text).expect("parses").0))
